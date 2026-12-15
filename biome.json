@@ -13,6 +13,7 @@
       "package.json",
       "tsconfig.json",
       "biome.json",
+      "vercel.json",
       "vite.config.ts",
       "vitest.config.ts",
       "playwright.config.ts",

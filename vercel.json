@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.autonomo-simulator.com"
+        }
+      ],
+      "destination": "https://autonomo-simulator.com/$1",
+      "permanent": true
+    }
+  ]
+}

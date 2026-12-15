@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type GameState, startNewRun } from "../../src/engine/index.ts";
 import { compiledCatalog } from "../../src/services/content/catalog.ts";
@@ -85,5 +87,31 @@ describe("Per-Page & Bilingual SEO Metadata Builder (documentSeo.ts)", () => {
     expect(endEn.title).toContain("Form 036 Certificate");
     expect(endEs.title).not.toBe(dashEs.title);
     expect(endEn.title).not.toBe(dashEn.title);
+  });
+
+  it("enforces canonical apex host and trailing-slash redirects in vercel.json", () => {
+    const vercelConfig = JSON.parse(
+      readFileSync(resolve(process.cwd(), "vercel.json"), "utf8"),
+    ) as {
+      trailingSlash?: boolean;
+      redirects?: Array<{
+        source: string;
+        destination: string;
+        permanent?: boolean;
+        has?: Array<{ type: string; value: string }>;
+      }>;
+    };
+
+    expect(vercelConfig.trailingSlash).toBe(true);
+    expect(vercelConfig.redirects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: "/(.*)",
+          destination: "https://autonomo-simulator.com/$1",
+          permanent: true,
+          has: [{ type: "host", value: "www.autonomo-simulator.com" }],
+        }),
+      ]),
+    );
   });
 });

@@ -2521,6 +2521,29 @@ test.describe("Autónomo Simulator — Usability & User Experience (UX) Audit Su
     expect(staticEnHtml).toContain('<meta property="og:locale" content="en_US"');
     expect(staticEnHtml).toContain("Spanish Freelancer Survival Game");
 
+    // On live production domain, verify canonical host (www -> apex) and trailing-slash (/en -> /en/) redirects
+    if (new URL(page.url()).hostname === "autonomo-simulator.com") {
+      const noSlashEnRes = await page.request.get("https://autonomo-simulator.com/en", {
+        maxRedirects: 0,
+      });
+      expect([301, 308]).toContain(noSlashEnRes.status());
+      expect(["/en/", "https://autonomo-simulator.com/en/"]).toContain(
+        noSlashEnRes.headers().location,
+      );
+
+      const wwwRootRes = await page.request.get("https://www.autonomo-simulator.com/", {
+        maxRedirects: 0,
+      });
+      expect([301, 308]).toContain(wwwRootRes.status());
+      expect(wwwRootRes.headers().location).toBe("https://autonomo-simulator.com/");
+
+      const wwwEnRes = await page.request.get("https://www.autonomo-simulator.com/en/", {
+        maxRedirects: 0,
+      });
+      expect([301, 308]).toContain(wwwEnRes.status());
+      expect(wwwEnRes.headers().location).toBe("https://autonomo-simulator.com/en/");
+    }
+
     const seoHead = await page.evaluate(() => {
       const jsonLdRaw =
         document.querySelector('script[type="application/ld+json"]')?.textContent ?? "";
